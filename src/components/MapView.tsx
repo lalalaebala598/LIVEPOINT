@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Popup, ZoomControl, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, ZoomControl, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { Camera } from "@/data/cameras";
 
@@ -14,7 +14,6 @@ const cameraIcon = L.divIcon({
 
 const tiles = {
   dark: {
-    // Public OSM tiles with a local CSS treatment. No CARTO API key required.
     url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     className: "livepoint-tiles",
@@ -30,6 +29,18 @@ const tiles = {
     className: "",
   },
 };
+
+function ResizeMap() {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false, debounceMoveend: true }));
+    observer.observe(container);
+    const timer = window.setTimeout(() => map.invalidateSize({ pan: false }), 180);
+    return () => { observer.disconnect(); window.clearTimeout(timer); };
+  }, [map]);
+  return null;
+}
 
 function FlyToSelected({ camera }: { camera: Camera | null }) {
   const map = useMap();
@@ -68,6 +79,7 @@ export default function MapView({
     >
       <TileLayer key={theme} attribution={layer.attribution} url={layer.url} className={layer.className} />
       <ZoomControl position="bottomright" />
+      <ResizeMap />
       <FlyToSelected camera={selected} />
       {cameras.map((camera) => (
         <Marker
@@ -75,20 +87,7 @@ export default function MapView({
           position={[camera.lat, camera.lng]}
           icon={cameraIcon}
           eventHandlers={{ click: () => onSelect(camera.id) }}
-        >
-          <Popup>
-            <div style={{ minWidth: 150 }}>
-              <strong>{camera.name}</strong>
-              <p style={{ margin: "5px 0 0", color: "#a9b5ac", fontSize: 12 }}>{camera.address}</p>
-              <button
-                onClick={() => onSelect(camera.id)}
-                style={{ marginTop: 9, background: "#b7f36b", color: "#101510", border: 0, borderRadius: 8, padding: "7px 10px", cursor: "pointer", fontWeight: 700 }}
-              >
-                Открыть камеру
-              </button>
-            </div>
-          </Popup>
-        </Marker>
+        />
       ))}
     </MapContainer>
   );

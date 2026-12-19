@@ -241,3 +241,21 @@ button{color:inherit}
 .map-fullscreen{position:fixed!important;inset:12px!important;z-index:3000!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:18px!important;box-shadow:0 20px 100px #000b}
 .map-fullscreen .map-canvas{min-height:0}
 @media(max-width:700px){.player-fullscreen{width:34px;height:34px}.map-fullscreen{inset:5px!important;border-radius:12px!important}}
+
+
+/* User-controlled camera card sizing */
+.selected-card{
+  resize:both;
+  overflow:auto;
+  min-width:280px;
+  max-width:min(560px,calc(100% - 24px));
+  min-height:300px;
+  max-height:calc(100% - 24px);
+  scrollbar-width:thin;
+  scrollbar-color:#52634d transparent;
+}
+.selected-card::-webkit-resizer{background:linear-gradient(135deg,transparent 0 42%,#b7f36b 43% 55%,transparent 56%);cursor:nwse-resize}
+.selected-content{min-width:0}
+.player-empty{background:radial-gradient(ellipse at 50% 30%,#1d2b24,#0c1213 75%)}
+.status-checking{color:#93a297}
+.status-checking i{background:#93a297}

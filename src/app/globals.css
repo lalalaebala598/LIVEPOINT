@@ -106,3 +106,15 @@ button{color:inherit}
 .mobile-nav{display:none}
 @media(max-width:1050px){.app-shell{padding:0 22px}.workspace{grid-template-columns:320px minmax(0,1fr)}.topbar-center{display:none}.intro h1{font-size:45px}}
 @media(max-width:700px){.app-shell{padding:0 12px 65px}.topbar{height:65px}.topbar-right{gap:0}.live-pill{display:none}.intro{padding:34px 3px 25px;align-items:flex-start}.intro h1{font-size:39px;letter-spacing:-1.8px}.intro p{font-size:12px;max-width:250px;line-height:1.5}.intro-stats{display:none}.workspace{display:block;height:calc(100vh - 255px);min-height:470px}.sidebar,.map-section{height:100%;border-radius:13px}.sidebar{padding:16px 12px 10px}.map-section{min-height:0}.mobile-hidden{display:none!important}.map-topline{height:45px;padding:0 12px}.map-caption{font-size:8px}.map-action{font-size:9px}.page-footer{display:none}.mobile-nav{position:fixed;z-index:1000;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:5px;border:1px solid #2b3734;border-radius:13px;background:rgba(13,19,20,.94);box-shadow:0 8px 30px #0008;backdrop-filter:blur(15px)}.mobile-nav button{display:flex;align-items:center;gap:7px;padding:9px 15px;border:0;border-radius:9px;background:transparent;color:#849087;font-size:11px}.mobile-nav button.active{background:#b7f36b;color:#10160e;font-weight:700}.map-footer{font-size:7px;padding:0 9px}.map-legend{right:8px;bottom:8px;flex-direction:column;gap:6px}.selected-card{left:9px;bottom:9px}.map-overlay-top{top:8px;left:8px;right:8px}}
+
+/* Leaflet map sizing and LIVEPOINT map markers */
+.map-canvas > .leaflet-container{height:100%;width:100%;min-height:100%;background:#121a1b;z-index:1}
+.leaflet-control-attribution{background:rgba(10,15,16,.78)!important;color:#87938b!important;font-size:9px!important}
+.leaflet-control-attribution a{color:#b7f36b!important}
+.leaflet-bar{border:1px solid #34413b!important;border-radius:8px!important;overflow:hidden}
+.leaflet-bar a{background:#101819!important;color:#dce7dc!important;border-bottom:1px solid #34413b!important}
+.leaflet-bar a:hover{background:#1b2821!important;color:#b7f36b!important}
+.camera-pin{background:transparent;border:0}
+.custom-marker{width:15px;height:15px;border:3px solid #101710;border-radius:50%;background:#b7f36b;box-shadow:0 0 0 3px rgba(183,243,107,.25),0 0 17px rgba(183,243,107,.8)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#111a1b!important;color:#edf2eb!important;border:1px solid #34413b}
+.leaflet-popup-content{font-family:'DM Sans',sans-serif;font-size:12px}

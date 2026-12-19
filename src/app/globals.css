@@ -167,3 +167,6 @@ button{color:inherit}
 .submit-camera{height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;background:#b7f36b;color:#11180e;font-size:12px;font-weight:800;cursor:pointer;transition:filter .2s,transform .2s}
 .submit-camera:hover{filter:brightness(1.06);transform:translateY(-1px)}
 @media(max-width:700px){.add-modal{padding:19px;border-radius:15px}.selected-preview{height:145px;min-height:145px}.status-badge{font-size:7px}.camera-card{gap:9px}.camera-thumb{width:62px;flex-basis:62px;height:56px}}
+
+.source-link{display:inline-flex;align-items:center;gap:7px;margin-top:5px;padding:8px 11px;border:1px solid #3c5036;border-radius:8px;background:#172318;color:#b7f36b;text-decoration:none;font-size:10px;font-weight:700;transition:background .2s,border-color .2s}
+.source-link:hover{background:#203121;border-color:#789d54}

@@ -99,7 +99,13 @@ export default function Home() {
     const matchesText = `${camera.name} ${camera.address} ${camera.district}`.toLowerCase().includes(query.toLowerCase());
     return matchesText && (category === "Все" || camera.category === category) && (!showFavorites || favorites.includes(camera.id));
   }), [allCameras, query, category, showFavorites, favorites]);
-  const selected = allCameras.find((camera) => camera.id === selectedId) ?? null;\n  useEffect(() => {\n    const value = query.trim().toLocaleLowerCase("ru");\n    if (value.length < 3) return;\n    const match = allCameras.find((camera) => `${camera.name} ${camera.address} ${camera.district}`.toLocaleLowerCase("ru").includes(value));\n    if (match) { setSelectedId(match.id); setDetailsOpen(true); }\n  }, [query, allCameras]);
+  const selected = allCameras.find((camera) => camera.id === selectedId) ?? null;
+  useEffect(() => {
+    const value = query.trim().toLocaleLowerCase("ru");
+    if (value.length < 3) return;
+    const match = allCameras.find((camera) => `${camera.name} ${camera.address} ${camera.district}`.toLocaleLowerCase("ru").includes(value));
+    if (match) { setSelectedId(match.id); setDetailsOpen(true); }
+  }, [query, allCameras]);
   const toggleFavorite = (id: string) => setFavorites((current) => { const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]; localStorage.setItem("livepoint:favorites", JSON.stringify(next)); return next; });
   const addCamera = (event: React.FormEvent) => {
     event.preventDefault(); setFormError("");

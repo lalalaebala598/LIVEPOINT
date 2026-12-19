@@ -18,10 +18,8 @@ export type Camera = {
 // Каталог собран по публичным страницам Geocam. Прямые embed-адреса добавлены
 // только там, где они явно опубликованы на странице камеры. Не подменять их
 // догадками: часть камер доступна только на сайте владельца/каталога.
-const geocam = "https://www.geocam.ru/in/krasnodar/";
-
 export const cameras: Camera[] = [
-  { id: "golovatogo-crossing", name: "Перекрёсток Красной и Головатого", address: "Улица Володи Головатого, 302", district: "Центр", category: "Улицы", lat: 45.0378, lng: 38.9706, status: "checking", embedUrl: "https://rtsp.ru/embed/KPbwo57M/", sourceUrl: "https://xn--80ajm4ad8a.xn--80asehdb/smotret-krasnodar-webcam", note: "Встроенный плеер RTSP.ME, на который ссылается публичная страница этой камеры." },
+  { id: "golovatogo-crossing", name: "Перекрёсток Красной и Головатого", address: "Улица Володи Головатого, 302", district: "Центр", category: "Улицы", lat: 45.0378, lng: 38.9706, status: "checking", embedUrl: "https://rtsp.ru/embed/KPbwo57M/", sourceUrl: "https://www.geocam.ru/online/krasnodar-webcam/", note: "Встроенный плеер RTSP.ME, на который ссылается публичная страница этой камеры." },
   { id: "vostochnokruglikovskaya-30", name: "ЖК «Смоленский», двор", address: "Восточно-Кругликовская, 30", district: "Восточный", category: "Дворы", lat: 45.0477, lng: 39.0341, status: "checking", sourceUrl: "https://www.geocam.ru/online/vk-30/", note: "В каталоге источник отмечен работающим; прямой поток не подтверждён для встраивания." },
   { id: "ozon-arena", name: "Панорама «Ozon Арены»", address: "Район Восточно-Кругликовской улицы", district: "Восточный", category: "Город", lat: 45.0448, lng: 39.0328, status: "checking", sourceUrl: "https://www.geocam.ru/online/ozon/", note: "В каталоге источник отмечен работающим; прямой поток не подтверждён для встраивания." },
   { id: "kazachya-fountain", name: "Фонтан на Казачьей площади", address: "Казачья площадь, у здания ЗСК", district: "Центр", category: "Площади", lat: 45.0277, lng: 38.9707, status: "checking", streamUrl: "https://www.kubzsk.ru/cam/stream.webm", sourceUrl: "https://www.geocam.ru/online/kazachya-sq/", note: "Прямой WebM-поток с сайта Законодательного Собрания; каталог сообщает о нестабильной работе." },

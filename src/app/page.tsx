@@ -66,14 +66,14 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
       .then(async (response) => response.ok ? response.json() : null)
       .then((data) => {
         if (cancelled) return;
-        if (data?.embedUrl && typeof data.embedUrl === "string" && data.embedUrl.startsWith("https://")) {
-          setResolvedEmbed(data.embedUrl);
-        } else {
-          setResolvedEmbed(camera.embedUrl ?? null);
-        }
+        const embed = data?.embedUrl && typeof data.embedUrl === "string" && data.embedUrl.startsWith("https://")
+          ? data.embedUrl
+          : (camera.embedUrl ?? null);
+        setResolvedEmbed(embed);
         setResolving(false);
+        if (!embed && !camera.streamUrl) onState("idle");
       })
-      .catch(() => { if (!cancelled) { setResolvedEmbed(camera.embedUrl ?? null); setResolving(false); } });
+      .catch(() => { if (!cancelled) { const embed = camera.embedUrl ?? null; setResolvedEmbed(embed); setResolving(false); if (!embed && !camera.streamUrl) onState("idle"); } });
     return () => { cancelled = true; controller.abort(); };
   }, [camera.id, camera.sourceUrl, camera.embedUrl, retry, onState]);
 

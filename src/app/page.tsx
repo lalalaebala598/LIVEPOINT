@@ -65,7 +65,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     video.addEventListener("playing", onPlaying); video.addEventListener("waiting", onWaiting); video.addEventListener("error", onVideoError);
     return () => { cancelled = true; hls?.destroy(); video.removeEventListener("playing", onPlaying); video.removeEventListener("waiting", onWaiting); video.removeEventListener("error", onVideoError); video.pause(); video.removeAttribute("src"); video.load(); };
   }, [camera.id, camera.streamUrl, onState]);
-  if (camera.embedUrl) return <div className="video-player embed-player"><iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /><div className="player-hint"><Status state="checking" /><span>Плеер первоисточника. Ожидаем подтверждения воспроизведения.</span></div></div>;
+  if (camera.embedUrl) return <div className="video-player embed-player"><iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /><div className="player-hint embed-hint"><span className="embed-label"><i />ВСТРОЕННЫЙ ПЛЕЕР</span><span>Если видео не появилось, владелец источника может запрещать встраивание.</span>{camera.sourceUrl && <a href={camera.sourceUrl} target="_blank" rel="noreferrer">Открыть источник <ExternalLink size={11} /></a>}</div></div>;
   if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток пока не подключён</strong><span>{camera.note || "Для этой локации ещё не найден подтверждённый публичный видеопоток."}</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer"><ExternalLink size={13} />Смотреть на сайте источника</a>}</div>;
   return <div className="video-player"><video ref={videoRef} controls autoPlay muted playsInline /><div className="player-hint"><Status state="loading" />{error && <span>{error}</span>}</div></div>;
 }
@@ -99,7 +99,7 @@ export default function Home() {
     const matchesText = `${camera.name} ${camera.address} ${camera.district}`.toLowerCase().includes(query.toLowerCase());
     return matchesText && (category === "Все" || camera.category === category) && (!showFavorites || favorites.includes(camera.id));
   }), [allCameras, query, category, showFavorites, favorites]);
-  const selected = allCameras.find((camera) => camera.id === selectedId) ?? null;
+  const selected = allCameras.find((camera) => camera.id === selectedId) ?? null;\n  useEffect(() => {\n    const value = query.trim().toLocaleLowerCase("ru");\n    if (value.length < 3) return;\n    const match = allCameras.find((camera) => `${camera.name} ${camera.address} ${camera.district}`.toLocaleLowerCase("ru").includes(value));\n    if (match) { setSelectedId(match.id); setDetailsOpen(true); }\n  }, [query, allCameras]);
   const toggleFavorite = (id: string) => setFavorites((current) => { const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]; localStorage.setItem("livepoint:favorites", JSON.stringify(next)); return next; });
   const addCamera = (event: React.FormEvent) => {
     event.preventDefault(); setFormError("");
@@ -129,7 +129,7 @@ export default function Home() {
     <section className="workspace">
       <aside className={`sidebar ${mobilePanel === "map" ? "mobile-hidden" : ""}`}>
         <div className="sidebar-heading"><div><span className="section-kicker">ИССЛЕДУЙ</span><h2>Камеры города</h2></div><div className="heading-actions"><button className={`icon-button ${showFavorites ? "selected" : ""}`} onClick={() => setShowFavorites(!showFavorites)} title="Избранное"><Bookmark size={17} /></button><button className="icon-button add-camera-button" onClick={() => setAddOpen(true)} title="Добавить свою камеру"><Plus size={18} /></button></div></div>
-        <div className="search-box"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Найти улицу или место…" /><SlidersHorizontal size={16} /></div>
+        <div className="search-box"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && filtered[0]) { setSelectedId(filtered[0].id); setDetailsOpen(true); } }} placeholder="Найти камеру, улицу или район…" />{query && <button className="search-clear" onClick={() => setQuery("")} aria-label="Очистить поиск"><X size={14} /></button>}<SlidersHorizontal size={16} /></div>
         <div className="filters">{categories.map((item) => <button key={item} className={category === item ? "filter active" : "filter"} onClick={() => setCategory(item)}>{item}</button>)}</div>
         <div className="list-meta"><span>{showFavorites ? "ИЗБРАННОЕ" : "ВСЕ ЛОКАЦИИ"}</span><span>{filtered.length} ТОЧЕК</span></div>
         <div className="camera-list"><AnimatePresence mode="popLayout">{filtered.map((camera) => <CameraCard key={camera.id} camera={camera} active={selectedId === camera.id} favorite={favorites.includes(camera.id)} onClick={() => { setSelectedId(camera.id); setDetailsOpen(true); setMobilePanel("list"); }} />)}</AnimatePresence>
@@ -143,7 +143,7 @@ export default function Home() {
           <AnimatePresence>{selected && detailsOpen && <motion.div className="selected-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .22 }}>
             <button className="selected-close" onClick={() => setDetailsOpen(false)}><X size={15} /></button>
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>
-            <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : "checking"} /></div><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p>
+            <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : selected.embedUrl ? "checking" : "idle"} /></div><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p>
               <div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
                 {(selected.streamUrl || selected.sourceUrl) && <a className="icon-button" href={selected.streamUrl || selected.sourceUrl} target="_blank" rel="noreferrer" title="Открыть источник"><ExternalLink size={15} /></a>}
                 {"owner" in selected && <button className="icon-button danger-button" onClick={() => removeCamera(selected.id)} title="Удалить камеру"><Trash2 size={15} /></button>}

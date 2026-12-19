@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState, useEffect, useRef } from "react";
-import { Activity, ArrowUpRight, Bookmark, ChevronRight, MapPin, Search, SlidersHorizontal, Video, Wifi, X, Plus, Trash2, ExternalLink, CircleAlert, Radio, Play, ShieldCheck, Maximize2, Minimize2 } from "lucide-react";
+import { Activity, ArrowUpRight, Bookmark, ChevronRight, MapPin, Search, SlidersHorizontal, Video, Wifi, X, Plus, Trash2, CircleAlert, Radio, Play, ShieldCheck, Maximize2, Minimize2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cameras as publicCameras, type Camera } from "@/data/cameras";
 
@@ -160,7 +160,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     <button className="player-retry" onClick={() => setRetry((value) => value + 1)} title="Перезагрузить видеоплеер"><Activity size={14} /> Перезагрузить</button>
   </div>;
 
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Публичный видеопоток не найден</strong><span>На странице каталога не обнаружен опубликованный embed-плеер. LIVEPOINT не может извлечь закрытый или защищённый поток без разрешения владельца.</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer">Проверить страницу источника <ExternalLink size={13} /></a>}</div>;
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Поток не опубликован для встраивания</strong><span>LIVEPOINT проверил публичную страницу камеры, но не нашёл разрешённый видеоплеер. Окно остаётся здесь, без перехода на сторонний сайт.</span><button className="player-retry" onClick={() => setRetry((value) => value + 1)}><Activity size={14} /> Перепроверить</button></div>;
 
   return <div ref={playerRef} className="video-player">
     <video ref={videoRef} controls autoPlay muted playsInline />

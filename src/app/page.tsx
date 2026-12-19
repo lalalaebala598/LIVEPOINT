@@ -9,7 +9,7 @@ import { cameras as publicCameras, type Camera } from "@/data/cameras";
 const MapView = dynamic(() => import("@/components/MapView"), { ssr: false, loading: () => <div className="map-loading">Загружаем карту Краснодара…</div> });
 
 type UserCamera = Camera & { owner: "local"; createdAt: number };
-type StreamState = "idle" | "loading" | "online" | "offline" | "unsupported";
+type StreamState = "idle" | "loading" | "online" | "offline" | "unsupported" | "embed";
 
 function useKrasnodarTime() {
   const [now, setNow] = useState<Date | null>(null);
@@ -22,13 +22,13 @@ function useKrasnodarTime() {
 }
 
 function Status({ state }: { state: StreamState | Camera["status"] }) {
-  const labels: Record<string, string> = { online: "В ЭФИРЕ", loading: "ПОДКЛЮЧЕНИЕ", offline: "НЕТ СИГНАЛА", unsupported: "НЕПОДДЕРЖИВАЕМЫЙ ФОРМАТ", idle: "ГОТОВА К ПРОВЕРКЕ", checking: "В КАТАЛОГЕ" };
+  const labels: Record<string, string> = { online: "В ЭФИРЕ", loading: "ПОДКЛЮЧЕНИЕ", offline: "НЕТ СИГНАЛА", unsupported: "НЕПОДДЕРЖИВАЕМЫЙ ФОРМАТ", idle: "НЕТ ПРЯМОГО ПОТОКА", checking: "ПУБЛИЧНАЯ КАМЕРА", embed: "ВСТРОЕННЫЙ ПЛЕЕР" };
   return <span className={`status-badge status-${state}`}><i />{labels[state] ?? "СТАТУС НЕИЗВЕСТЕН"}</span>;
 }
 
 function CameraCard({ camera, active, onClick, favorite }: { camera: Camera; active: boolean; onClick: () => void; favorite: boolean }) {
   return <motion.button layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .22 }} className={`camera-card ${active ? "active" : ""}`} onClick={onClick}>
-    <div className={`camera-thumb ${camera.embedUrl ? "camera-thumb-live" : ""}`}>{camera.embedUrl ? <iframe src={camera.embedUrl} title={`Предпросмотр: ${camera.name}`} loading="lazy" tabIndex={-1} /> : <><div className="thumb-grid" />{camera.status === "online" ? <span className="thumb-live-pulse" /> : <Video size={20} />}</>}<span className="thumb-label">{camera.embedUrl || camera.streamUrl ? "SOURCE PREVIEW" : "PUBLIC CAMERA"}</span></div>
+    <div className="camera-thumb"><div className="thumb-grid" /><Video size={20} /><span className="thumb-label">{camera.embedUrl || camera.streamUrl ? "EMBED AVAILABLE" : "PUBLIC LISTING"}</span></div>
     <div className="camera-info"><div className="camera-title-row"><strong>{camera.name}</strong>{favorite ? <Bookmark size={13} fill="currentColor" /> : <ChevronRight size={16} />}</div>
       <span className="camera-address"><MapPin size={12} />{camera.address}</span>
       <div className="card-bottom"><Status state={camera.status} /><span className="category">{camera.category}</span></div>
@@ -79,10 +79,10 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     return () => { cancelled = true; hls?.destroy(); video.removeEventListener("playing", onPlaying); video.removeEventListener("waiting", onWaiting); video.removeEventListener("error", onVideoError); video.pause(); video.removeAttribute("src"); video.load(); };
   }, [camera.id, camera.streamUrl, onState]);
   if (camera.embedUrl) return <div ref={playerRef} className="video-player embed-player">
-    <iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+    <iframe src={camera.embedUrl} title={camera.name} loading="eager" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
     <button className="player-fullscreen" onClick={toggleFullscreen} title={isFullscreen ? "Свернуть" : "На весь экран"} aria-label={isFullscreen ? "Свернуть" : "На весь экран"}>{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
   </div>;
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток не предоставлен</strong><span>Публичная страница камеры найдена, но прямой видеопоток для стороннего плеера не опубликован. Без разрешённого потока встроить трансляцию технически нельзя.</span></div>;
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Владелец не опубликовал прямой embed</strong><span>Камера есть в публичном каталоге, но сайт владельца не предоставляет независимый поток для нашего плеера. Мы не подменяем его случайной ссылкой.</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer">Страница камеры <ExternalLink size={13} /></a>}</div>;
   return <div ref={playerRef} className="video-player">
     <video ref={videoRef} controls autoPlay muted playsInline />
     <button className="player-fullscreen" onClick={toggleFullscreen} title={isFullscreen ? "Свернуть" : "На весь экран"} aria-label={isFullscreen ? "Свернуть" : "На весь экран"}>{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
@@ -106,7 +106,6 @@ export default function Home() {
   const [mapTheme, setMapTheme] = useState<"dark" | "streets" | "satellite">("dark");
   const [streamState, setStreamState] = useState<StreamState>("idle");
   const [fullscreenMap, setFullscreenMap] = useState(false);
-  const [cardWidth, setCardWidth] = useState(360);
   const [cardPosition, setCardPosition] = useState({ x: 18, y: 18 });
   const mapCanvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
@@ -130,24 +129,20 @@ export default function Home() {
     const move = (event: PointerEvent) => {
       if (!dragRef.current || !mapCanvasRef.current) return;
       const rect = mapCanvasRef.current.getBoundingClientRect();
-      const width = Math.min(cardWidth, rect.width - 16);
+      const card = mapCanvasRef.current.querySelector(".selected-card");
+      const width = Math.min(card?.getBoundingClientRect().width ?? 360, rect.width - 16);
+      const height = card?.getBoundingClientRect().height ?? 320;
       setCardPosition({
         x: Math.min(rect.width - width - 8, Math.max(8, dragRef.current.x + event.clientX - dragRef.current.startX)),
-        y: Math.min(rect.height - 308, Math.max(8, dragRef.current.y + event.clientY - dragRef.current.startY)),
+        y: Math.min(rect.height - height - 8, Math.max(8, dragRef.current.y + event.clientY - dragRef.current.startY)),
       });
     };
     const stop = () => { dragRef.current = null; };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);
     return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", stop); };
-  }, [cardWidth]);
+  }, []);
   useEffect(() => { const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setFullscreenMap(false); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, []);
-  useEffect(() => {
-    const value = query.trim().toLocaleLowerCase("ru");
-    if (value.length < 3) return;
-    const match = allCameras.find((camera) => `${camera.name} ${camera.address} ${camera.district}`.toLocaleLowerCase("ru").includes(value));
-    if (match) { setSelectedId(match.id); setDetailsOpen(true); }
-  }, [query, allCameras]);
   const toggleFavorite = (id: string) => setFavorites((current) => { const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id]; localStorage.setItem("livepoint:favorites", JSON.stringify(next)); return next; });
   const addCamera = (event: React.FormEvent) => {
     event.preventDefault(); setFormError("");
@@ -188,10 +183,10 @@ export default function Home() {
         <div className="map-topline"><div className="map-caption"><span className="map-pulse" />ИНТЕРАКТИВНАЯ КАРТА <span className="muted">/</span> КРАСНОДАР</div><div className="map-top-actions"><button className="map-action" onClick={() => { setSelectedId(null); setDetailsOpen(false); }}><X size={14} />Сбросить выбор</button><button className="map-action fullscreen-toggle" onClick={() => setFullscreenMap(!fullscreenMap)} title={fullscreenMap ? "Выйти из полноэкранного режима" : "Развернуть карту"}>{fullscreenMap ? <Minimize2 size={14} /> : <Maximize2 size={14} />}{fullscreenMap ? "Свернуть карту" : "На весь экран"}</button></div></div>
         <div className="map-canvas" ref={mapCanvasRef}><MapView cameras={filtered} selectedId={selectedId} theme={mapTheme} onSelect={(id) => { setSelectedId(id); setDetailsOpen(true); }} />
           <div className="map-overlay-top"><div className="map-coordinate"><span>45°02'08.0"N</span><span>38°58'31.8"E</span></div><div className="map-theme-switch" role="group" aria-label="Стиль карты">{([{id:"dark",label:"Тёмная"},{id:"streets",label:"Схема"},{id:"satellite",label:"Спутник"}] as const).map(item => <button key={item.id} className={mapTheme === item.id ? "active" : ""} onClick={() => setMapTheme(item.id)}>{item.label}</button>)}</div></div>
-          <AnimatePresence>{selected && detailsOpen && <motion.div className="selected-card" style={{ width: `min(${cardWidth}px, calc(100% - 16px))`, left: cardPosition.x, top: cardPosition.y }} initial={{ opacity: 0, y: 12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} transition={{ duration: .24, ease: "easeOut" }}>
+          <AnimatePresence>{selected && detailsOpen && <motion.div className="selected-card" style={{ left: cardPosition.x, top: cardPosition.y }} initial={{ opacity: 0, y: 12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} transition={{ duration: .24, ease: "easeOut" }}>
             <button className="selected-close" onClick={() => setDetailsOpen(false)}><X size={15} /></button>
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>
-            <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : selected.embedUrl ? "checking" : "idle"} /></div><div className="selected-drag-handle" onPointerDown={(event) => { dragRef.current = { x: cardPosition.x, y: cardPosition.y, startX: event.clientX, startY: event.clientY }; }} title="Перетащить карточку"><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p></div>
+            <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : selected.embedUrl ? "embed" : "idle"} /></div><div className="selected-drag-handle" onPointerDown={(event) => { if ((event.target as HTMLElement).closest("button,a,input")) return; dragRef.current = { x: cardPosition.x, y: cardPosition.y, startX: event.clientX, startY: event.clientY }; }} title="Перетащить карточку"><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p></div>
               <div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
                 {"owner" in selected && <button className="icon-button danger-button" onClick={() => removeCamera(selected.id)} title="Удалить камеру"><Trash2 size={15} /></button>}
               </div>

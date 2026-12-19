@@ -72,7 +72,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
 
 export default function Home() {
   const [userCameras, setUserCameras] = useState<UserCamera[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(publicCameras[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(publicCameras.find((camera) => camera.embedUrl || camera.streamUrl)?.id ?? publicCameras[0]?.id ?? null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Все");
   const [favorites, setFavorites] = useState<string[]>([]);

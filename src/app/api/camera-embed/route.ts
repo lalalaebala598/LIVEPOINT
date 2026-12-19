@@ -19,7 +19,8 @@ const SOURCES: Record<string, string> = {
 
 const ALLOWED_EMBED_HOSTS = new Set([
   "open.ivideon.com", "rtsp.ru", "rtsp.me", "www.rtsp.me",
-  "www.kubzsk.ru", "kubzsk.ru", "powernet.com.ru",
+  "www.kubzsk.ru", "kubzsk.ru", "powernet.com.ru", "cam.powernet.com.ru", "live.powernet.com.ru",
+  "dodopizza.ru", "www.dodopizza.ru", "dfm106.ru", "www.dfm106.ru",
   "ipcamlive.com", "www.ipcamlive.com", "v.angelcam.com",
   "www.youtube.com", "www.youtube-nocookie.com", "player.vimeo.com"
 ]);

@@ -65,7 +65,8 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     video.addEventListener("playing", onPlaying); video.addEventListener("waiting", onWaiting); video.addEventListener("error", onVideoError);
     return () => { cancelled = true; hls?.destroy(); video.removeEventListener("playing", onPlaying); video.removeEventListener("waiting", onWaiting); video.removeEventListener("error", onVideoError); video.pause(); video.removeAttribute("src"); video.load(); };
   }, [camera.id, camera.streamUrl, onState]);
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток пока не подключён</strong><span>{camera.note || "Для этой локации ещё не найден подтверждённый публичный видеопоток."}</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer"><ExternalLink size={13} />Открыть страницу источника</a>}</div>;
+  if (camera.embedUrl) return <div className="video-player embed-player"><iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /><div className="player-hint"><Status state="online" /><span>Видеоплеер предоставлен первоисточником</span></div></div>;
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток пока не подключён</strong><span>{camera.note || "Для этой локации ещё не найден подтверждённый публичный видеопоток."}</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer"><ExternalLink size={13} />Смотреть на сайте источника</a>}</div>;
   return <div className="video-player"><video ref={videoRef} controls autoPlay muted playsInline /><div className="player-hint"><Status state="loading" />{error && <span>{error}</span>}</div></div>;
 }
 

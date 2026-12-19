@@ -118,3 +118,6 @@ button{color:inherit}
 .custom-marker{width:15px;height:15px;border:3px solid #101710;border-radius:50%;background:#b7f36b;box-shadow:0 0 0 3px rgba(183,243,107,.25),0 0 17px rgba(183,243,107,.8)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#111a1b!important;color:#edf2eb!important;border:1px solid #34413b}
 .leaflet-popup-content{font-family:'DM Sans',sans-serif;font-size:12px}
+
+/* Darken public OpenStreetMap tiles without requiring a paid map API key */
+.livepoint-tiles{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(.92) saturate(.62)}

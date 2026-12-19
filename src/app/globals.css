@@ -259,3 +259,24 @@ button{color:inherit}
 .player-empty{background:radial-gradient(ellipse at 50% 30%,#1d2b24,#0c1213 75%)}
 .status-checking{color:#93a297}
 .status-checking i{background:#93a297}
+
+
+/* Movable and corner-resizable camera panel */
+.selected-card{
+  bottom:auto!important;
+  resize:both;
+  overflow:auto;
+  min-width:280px;
+  max-width:min(560px,calc(100% - 16px));
+  min-height:300px;
+  max-height:calc(100% - 16px);
+  scrollbar-width:thin;
+  scrollbar-color:#52634d transparent;
+}
+.selected-card::-webkit-resizer{background:linear-gradient(135deg,transparent 0 42%,#b7f36b 43% 55%,transparent 56%);cursor:nwse-resize}
+.selected-drag-handle{cursor:grab;touch-action:none;user-select:none;padding-right:24px}
+.selected-drag-handle:active{cursor:grabbing}
+.selected-drag-handle h3{margin-top:7px}
+.selected-drag-handle p{pointer-events:none}
+.status-checking{color:#93a297}
+.status-checking i{background:#93a297}

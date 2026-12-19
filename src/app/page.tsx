@@ -39,8 +39,8 @@ function CameraCard({ camera, active, onClick, favorite }: { camera: Camera; act
 function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: StreamState) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
-  const [resolvedEmbed, setResolvedEmbed] = useState<string | null>(camera.embedUrl ?? null);
-  const [resolving, setResolving] = useState(Boolean(camera.sourceUrl && !camera.embedUrl));
+  const [resolvedEmbed, setResolvedEmbed] = useState<string | null>(null);
+  const [resolving, setResolving] = useState(Boolean(camera.sourceUrl));
   const [error, setError] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -53,11 +53,11 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
 
   useEffect(() => {
     let cancelled = false;
-    setResolvedEmbed(camera.embedUrl ?? null);
-    setResolving(Boolean(camera.sourceUrl && !camera.embedUrl));
+    setResolvedEmbed(camera.sourceUrl ? null : (camera.embedUrl ?? null));
+    setResolving(Boolean(camera.sourceUrl));
     setError("");
     onState(camera.sourceUrl || camera.embedUrl || camera.streamUrl ? "loading" : "idle");
-    if (!camera.sourceUrl || camera.embedUrl) {
+    if (!camera.sourceUrl) {
       setResolving(false);
       return;
     }
@@ -68,10 +68,12 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
         if (cancelled) return;
         if (data?.embedUrl && typeof data.embedUrl === "string" && data.embedUrl.startsWith("https://")) {
           setResolvedEmbed(data.embedUrl);
+        } else {
+          setResolvedEmbed(camera.embedUrl ?? null);
         }
         setResolving(false);
       })
-      .catch(() => { if (!cancelled) setResolving(false); });
+      .catch(() => { if (!cancelled) { setResolvedEmbed(camera.embedUrl ?? null); setResolving(false); } });
     return () => { cancelled = true; controller.abort(); };
   }, [camera.id, camera.sourceUrl, camera.embedUrl, retry, onState]);
 

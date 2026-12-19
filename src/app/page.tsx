@@ -27,8 +27,8 @@ function Status({ state }: { state: StreamState | Camera["status"] }) {
 }
 
 function CameraCard({ camera, active, onClick, favorite }: { camera: Camera; active: boolean; onClick: () => void; favorite: boolean }) {
-  return <button className={`camera-card ${active ? "active" : ""}`} onClick={onClick}>
-    <div className="camera-thumb"><div className="thumb-grid" />{camera.status === "online" ? <span className="thumb-live-pulse" /> : <Video size={20} />}<span className="thumb-label">{camera.streamUrl ? "MY CAMERA" : "LIVEPOINT"}</span></div>
+  return <motion.button layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .22 }} className={`camera-card ${active ? "active" : ""}`} onClick={onClick}>
+    <div className={`camera-thumb ${camera.embedUrl ? "camera-thumb-live" : ""}`}>{camera.embedUrl ? <iframe src={camera.embedUrl} title={`Предпросмотр: ${camera.name}`} loading="lazy" tabIndex={-1} /> : <><div className="thumb-grid" />{camera.status === "online" ? <span className="thumb-live-pulse" /> : <Video size={20} />}</>}<span className="thumb-label">{camera.embedUrl || camera.streamUrl ? "LIVE PREVIEW" : "PUBLIC CAMERA"}</span></div>
     <div className="camera-info"><div className="camera-title-row"><strong>{camera.name}</strong>{favorite ? <Bookmark size={13} fill="currentColor" /> : <ChevronRight size={16} />}</div>
       <span className="camera-address"><MapPin size={12} />{camera.address}</span>
       <div className="card-bottom"><Status state={camera.status} /><span className="category">{camera.category}</span></div>
@@ -83,6 +83,7 @@ export default function Home() {
   const [name, setName] = useState(""); const [address, setAddress] = useState("");
   const [streamUrl, setStreamUrl] = useState(""); const [lat, setLat] = useState("45.0355"); const [lng, setLng] = useState("38.9753");
   const [formError, setFormError] = useState("");
+  const [mapTheme, setMapTheme] = useState<"dark" | "streets" | "satellite">("dark");
   const [streamState, setStreamState] = useState<StreamState>("idle");
   const { time, date } = useKrasnodarTime();
 
@@ -131,14 +132,14 @@ export default function Home() {
         <div className="search-box"><Search size={17} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Найти улицу или место…" /><SlidersHorizontal size={16} /></div>
         <div className="filters">{categories.map((item) => <button key={item} className={category === item ? "filter active" : "filter"} onClick={() => setCategory(item)}>{item}</button>)}</div>
         <div className="list-meta"><span>{showFavorites ? "ИЗБРАННОЕ" : "ВСЕ ЛОКАЦИИ"}</span><span>{filtered.length} ТОЧЕК</span></div>
-        <div className="camera-list">{filtered.map((camera) => <CameraCard key={camera.id} camera={camera} active={selectedId === camera.id} favorite={favorites.includes(camera.id)} onClick={() => { setSelectedId(camera.id); setDetailsOpen(true); setMobilePanel("list"); }} />)}
-          {filtered.length === 0 && <div className="empty-state">Ничего не найдено. Попробуй изменить запрос.</div>}</div>
+        <div className="camera-list"><AnimatePresence mode="popLayout">{filtered.map((camera) => <CameraCard key={camera.id} camera={camera} active={selectedId === camera.id} favorite={favorites.includes(camera.id)} onClick={() => { setSelectedId(camera.id); setDetailsOpen(true); setMobilePanel("list"); }} />)}</AnimatePresence>
+          {filtered.length === 0 && <motion.div initial={{opacity:0}} animate={{opacity:1}} className="empty-state">{showFavorites ? "В избранном пока пусто. Нажми на закладку у камеры, чтобы сохранить её здесь." : "Ничего не найдено. Попробуй изменить запрос."}</motion.div>}</div>
         <button className="sidebar-foot add-camera-foot" onClick={() => setAddOpen(true)}><Plus size={14} /><span>Добавить свою камеру</span></button>
       </aside>
       <section className={`map-section ${mobilePanel === "list" ? "mobile-hidden" : ""}`}>
         <div className="map-topline"><div className="map-caption"><span className="map-pulse" />ИНТЕРАКТИВНАЯ КАРТА <span className="muted">/</span> КРАСНОДАР</div><button className="map-action" onClick={() => { setSelectedId(null); setDetailsOpen(false); }}><X size={14} />Сбросить выбор</button></div>
-        <div className="map-canvas"><MapView cameras={filtered} selectedId={selectedId} onSelect={(id) => { setSelectedId(id); setDetailsOpen(true); }} />
-          <div className="map-overlay-top"><div className="map-coordinate"><span>45°02'08.0"N</span><span>38°58'31.8"E</span></div><div className="map-layer"><span className="layer-dot" /> OPEN MAP</div></div>
+        <div className="map-canvas"><MapView cameras={filtered} selectedId={selectedId} theme={mapTheme} onSelect={(id) => { setSelectedId(id); setDetailsOpen(true); }} />
+          <div className="map-overlay-top"><div className="map-coordinate"><span>45°02'08.0"N</span><span>38°58'31.8"E</span></div><div className="map-theme-switch" role="group" aria-label="Стиль карты">{([{id:"dark",label:"Тёмная"},{id:"streets",label:"Схема"},{id:"satellite",label:"Спутник"}] as const).map(item => <button key={item.id} className={mapTheme === item.id ? "active" : ""} onClick={() => setMapTheme(item.id)}>{item.label}</button>)}</div></div>
           <AnimatePresence>{selected && detailsOpen && <motion.div className="selected-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .22 }}>
             <button className="selected-close" onClick={() => setDetailsOpen(false)}><X size={15} /></button>
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>

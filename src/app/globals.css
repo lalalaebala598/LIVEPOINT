@@ -280,3 +280,44 @@ button{color:inherit}
 .selected-drag-handle p{pointer-events:none}
 .status-checking{color:#93a297}
 .status-checking i{background:#93a297}
+
+
+/* Final reliability pass: one live iframe at a time, predictable panel geometry. */
+.camera-thumb iframe{display:none!important}
+.camera-thumb-live:after{display:none}
+.selected-card{
+  display:flex;
+  flex-direction:column;
+  width:360px;
+  height:460px;
+  min-width:280px;
+  min-height:300px;
+  max-width:calc(100% - 16px);
+  max-height:calc(100% - 16px);
+  resize:both;
+  overflow:hidden;
+  bottom:auto!important;
+}
+.selected-card .selected-preview{
+  flex:1 1 auto;
+  height:auto;
+  min-height:150px;
+  max-height:none;
+}
+.selected-card .selected-content{flex:0 0 auto}
+.selected-card .selected-drag-handle{cursor:grab;touch-action:none;user-select:none}
+.selected-card .selected-drag-handle:active{cursor:grabbing}
+.selected-card .player-empty{min-height:150px;overflow:auto}
+.selected-card .player-empty .source-link{margin-top:5px}
+.embed-player iframe{pointer-events:auto}
+.video-player:fullscreen,.embed-player:fullscreen{
+  width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;
+  background:#000;z-index:99999;
+}
+.video-player:fullscreen iframe,.embed-player:fullscreen iframe,
+.video-player:fullscreen video{width:100vw!important;height:100vh!important;object-fit:contain}
+.status-embed{color:#b7f36b}
+.status-embed i{background:#b7f36b;box-shadow:0 0 10px #b7f36b}
+@media(max-width:700px){
+  .selected-card{width:min(360px,calc(100% - 16px));height:min(440px,calc(100% - 16px))}
+}

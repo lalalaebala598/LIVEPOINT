@@ -38,7 +38,16 @@ function CameraCard({ camera, active, onClick, favorite }: { camera: Camera; act
 
 function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: StreamState) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
+  const toggleFullscreen = async () => {
+    const target = playerRef.current;
+    if (!target) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (target.requestFullscreen) await target.requestFullscreen();
+    } catch { setError("Полноэкранный режим недоступен в этом браузере."); }
+  };
   useEffect(() => {
     const video = videoRef.current;
     const url = camera.streamUrl;
@@ -47,27 +56,36 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     let cancelled = false;
     onState("loading"); setError("");
     const start = async () => {
-      if (/\.m3u8($|\?)/i.test(url)) {
+      if (/\\.m3u8($|\\?)/i.test(url)) {
         if (video.canPlayType("application/vnd.apple.mpegurl")) { video.src = url; video.load(); return; }
         const Hls = (await import("hls.js")).default;
         if (cancelled) return;
         if (Hls.isSupported()) {
           hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
           hls.loadSource(url); hls.attachMedia(video);
-          hls.on(Hls.Events.ERROR, (_event, data) => { if (data.fatal) { onState("offline"); setError("Не удалось получить видеопоток. Проверь ссылку и доступность источника."); } });
-        } else { onState("unsupported"); setError("Этот браузер не поддерживает воспроизведение HLS."); }
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (data.fatal) { onState("offline"); setError("Источник не отдаёт видеопоток этому плееру (ошибка сети, CORS или поток недоступен)."); }
+          });
+        } else { onState("unsupported"); setError("Этот браузер не поддерживает HLS."); }
       } else { video.src = url; video.load(); }
     };
-    void start().catch(() => { onState("offline"); setError("Не удалось запустить плеер."); });
-    const onPlaying = () => onState("online");
+    void start().catch(() => { onState("offline"); setError("Не удалось запустить видеопоток."); });
+    const onPlaying = () => { onState("online"); setError(""); };
     const onWaiting = () => onState("loading");
-    const onVideoError = () => { onState("offline"); setError("Поток недоступен или сервер запрещает воспроизведение на этом сайте."); };
+    const onVideoError = () => { onState("offline"); setError("Поток недоступен или браузер не получил к нему доступ."); };
     video.addEventListener("playing", onPlaying); video.addEventListener("waiting", onWaiting); video.addEventListener("error", onVideoError);
     return () => { cancelled = true; hls?.destroy(); video.removeEventListener("playing", onPlaying); video.removeEventListener("waiting", onWaiting); video.removeEventListener("error", onVideoError); video.pause(); video.removeAttribute("src"); video.load(); };
   }, [camera.id, camera.streamUrl, onState]);
-  if (camera.embedUrl) return <div className="video-player embed-player"><iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /><div className="player-hint embed-hint"><span className="embed-label"><i />ВСТРОЕННЫЙ ПЛЕЕР</span><span>Если видео не появилось, владелец источника может запрещать встраивание.</span>{camera.sourceUrl && <a href={camera.sourceUrl} target="_blank" rel="noreferrer">Открыть источник <ExternalLink size={11} /></a>}</div></div>;
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток пока не подключён</strong><span>{camera.note || "Для этой локации ещё не найден подтверждённый публичный видеопоток."}</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer"><ExternalLink size={13} />Смотреть на сайте источника</a>}</div>;
-  return <div className="video-player"><video ref={videoRef} controls autoPlay muted playsInline /><div className="player-hint"><Status state="loading" />{error && <span>{error}</span>}</div></div>;
+  if (camera.embedUrl) return <div ref={playerRef} className="video-player embed-player">
+    <iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+    <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран"><Maximize2 size={17} /></button>
+  </div>;
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Встроенный видеопоток недоступен</strong><span>Каталог содержит страницу камеры, но источник пока не предоставляет подтверждённый поток для воспроизведения внутри LIVEPOINT.</span></div>;
+  return <div ref={playerRef} className="video-player">
+    <video ref={videoRef} controls autoPlay muted playsInline />
+    <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран"><Maximize2 size={17} /></button>
+    {error && <div className="player-error">{error}</div>}
+  </div>;
 }
 
 export default function Home() {

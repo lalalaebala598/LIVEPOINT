@@ -10,6 +10,7 @@ export type Camera = {
   lng: number;
   status: CameraStatus;
   streamUrl?: string;
+  embedUrl?: string;
   sourceUrl?: string;
   note: string;
 };
@@ -20,7 +21,7 @@ export type Camera = {
 const geocam = "https://www.geocam.ru/in/krasnodar/";
 
 export const cameras: Camera[] = [
-  { id: "golovatogo-crossing", name: "Перекрёсток Красной и Головатого", address: "Улица Володи Головатого, 302", district: "Центр", category: "Улицы", lat: 45.0378, lng: 38.9706, status: "checking", sourceUrl: "https://www.geocam.ru/online/krasnodar-webcam/", note: "Публичная карточка камеры; прямой поток не подтверждён для встраивания." },
+  { id: "golovatogo-crossing", name: "Перекрёсток Красной и Головатого", address: "Улица Володи Головатого, 302", district: "Центр", category: "Улицы", lat: 45.0378, lng: 38.9706, status: "checking", embedUrl: "https://rtsp.ru/embed/KPbwo57M/", sourceUrl: "https://www.geocam.ru/online/krasnodar-webcam/", note: "Публичная карточка камеры; прямой поток не подтверждён для встраивания." },
   { id: "vostochnokruglikovskaya-30", name: "ЖК «Смоленский», двор", address: "Восточно-Кругликовская, 30", district: "Восточный", category: "Дворы", lat: 45.0477, lng: 39.0341, status: "checking", sourceUrl: "https://www.geocam.ru/online/vk-30/", note: "В каталоге источник отмечен работающим; прямой поток не подтверждён для встраивания." },
   { id: "ozon-arena", name: "Панорама «Ozon Арены»", address: "Район Восточно-Кругликовской улицы", district: "Восточный", category: "Город", lat: 45.0448, lng: 39.0328, status: "checking", sourceUrl: "https://www.geocam.ru/online/ozon/", note: "В каталоге источник отмечен работающим; прямой поток не подтверждён для встраивания." },
   { id: "kazachya-fountain", name: "Фонтан на Казачьей площади", address: "Казачья площадь, у здания ЗСК", district: "Центр", category: "Площади", lat: 45.0277, lng: 38.9707, status: "checking", sourceUrl: geocam, note: "Карточка найдена в каталоге; актуальность потока нужно проверить." },

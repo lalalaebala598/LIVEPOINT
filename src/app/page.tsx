@@ -22,7 +22,7 @@ function useKrasnodarTime() {
 }
 
 function Status({ state }: { state: StreamState | Camera["status"] }) {
-  const labels: Record<string, string> = { online: "В ЭФИРЕ", loading: "ПОДКЛЮЧЕНИЕ", offline: "НЕТ СИГНАЛА", unsupported: "НЕПОДДЕРЖИВАЕМЫЙ ФОРМАТ", idle: "НЕТ ПРЯМОГО ПОТОКА", checking: "ПУБЛИЧНАЯ КАМЕРА", embed: "ВСТРОЕННЫЙ ПЛЕЕР" };
+  const labels: Record<string, string> = { online: "В ЭФИРЕ", loading: "ПОДКЛЮЧЕНИЕ", offline: "НЕТ СИГНАЛА", unsupported: "НЕПОДДЕРЖИВАЕМЫЙ ФОРМАТ", idle: "НЕТ ПРЯМОГО ПОТОКА", checking: "ПУБЛИЧНАЯ КАМЕРА", embed: "ПЛЕЕР ОТКРЫТ · СИГНАЛ НЕ ПРОВЕРЕН" };
   return <span className={`status-badge status-${state}`}><i />{labels[state] ?? "СТАТУС НЕИЗВЕСТЕН"}</span>;
 }
 
@@ -66,10 +66,17 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
       .then(async (response) => response.ok ? response.json() : null)
       .then((data) => {
         if (cancelled) return;
-        const embed = data?.embedUrl && typeof data.embedUrl === "string" && data.embedUrl.startsWith("https://")
-          ? data.embedUrl
+        // A successful resolver response is authoritative, including an explicit null.
+        // Do not resurrect stale hard-coded iframe URLs after the server rejected them.
+        const embed = data && typeof data === "object"
+          ? (typeof data.embedUrl === "string" && data.embedUrl.startsWith("https://") ? data.embedUrl : null)
           : (camera.embedUrl ?? null);
         setResolvedEmbed(embed);
+        if (!embed && data?.reason === "published-player-unavailable") {
+          setResolverMessage("Сервер видеоплеера сейчас недоступен или возвращает ошибку (например, 502). LIVEPOINT не будет показывать сломанный плеер.");
+        } else if (!embed) {
+          setResolverMessage("Владелец не предоставил доступный публичный плеер для встраивания.");
+        }
         setResolving(false);
         if (!embed && !camera.streamUrl) onState("idle");
       })
@@ -160,7 +167,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     <button className="player-retry" onClick={() => setRetry((value) => value + 1)} title="Перезагрузить видеоплеер"><Activity size={14} /> Перезагрузить</button>
   </div>;
 
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Поток не опубликован для встраивания</strong><span>LIVEPOINT проверил публичную страницу камеры, но не нашёл разрешённый видеоплеер. Окно остаётся здесь, без перехода на сторонний сайт.</span><button className="player-retry" onClick={() => setRetry((value) => value + 1)}><Activity size={14} /> Перепроверить</button></div>;
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>{resolverMessage.includes("недоступен") ? "Видеоплеер источника недоступен" : "Нет доступного публичного потока"}</strong><span>{resolverMessage || "LIVEPOINT не получил разрешённый адрес видеоплеера. Мы не подменяем его случайной ссылкой и не обходим ограничения владельца."}</span><button className="player-retry" onClick={() => setRetry((value) => value + 1)}><Activity size={14} /> Перепроверить</button></div>;
 
   return <div ref={playerRef} className="video-player">
     <video ref={videoRef} controls autoPlay muted playsInline />

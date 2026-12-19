@@ -56,6 +56,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     setResolvedEmbed(camera.embedUrl ?? null);
     setResolving(Boolean(camera.sourceUrl && !camera.embedUrl));
     setError("");
+    onState(camera.sourceUrl || camera.embedUrl || camera.streamUrl ? "loading" : "idle");
     if (!camera.sourceUrl || camera.embedUrl) {
       setResolving(false);
       return;
@@ -72,7 +73,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
       })
       .catch(() => { if (!cancelled) setResolving(false); });
     return () => { cancelled = true; controller.abort(); };
-  }, [camera.id, camera.sourceUrl, camera.embedUrl, retry]);
+  }, [camera.id, camera.sourceUrl, camera.embedUrl, retry, onState]);
 
   const toggleFullscreen = async () => {
     const target = playerRef.current;
@@ -262,7 +263,7 @@ export default function Home() {
           <AnimatePresence>{selected && detailsOpen && <motion.div className="selected-card" style={{ left: cardPosition.x, top: cardPosition.y }} initial={{ opacity: 0, y: 12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} transition={{ duration: .24, ease: "easeOut" }}>
             <button className="selected-close" onClick={() => setDetailsOpen(false)}><X size={15} /></button>
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>
-            <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : selected.embedUrl ? "embed" : "idle"} /></div><div className="selected-drag-handle" onPointerDown={(event) => { if ((event.target as HTMLElement).closest("button,a,input")) return; dragRef.current = { x: cardPosition.x, y: cardPosition.y, startX: event.clientX, startY: event.clientY }; }} title="Перетащить карточку"><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p></div>
+            <div className="selected-content"><div className="selected-status"><Status state={streamState} /></div><div className="selected-drag-handle" onPointerDown={(event) => { if ((event.target as HTMLElement).closest("button,a,input")) return; dragRef.current = { x: cardPosition.x, y: cardPosition.y, startX: event.clientX, startY: event.clientY }; }} title="Перетащить карточку"><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p></div>
               <div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
                 {"owner" in selected && <button className="icon-button danger-button" onClick={() => removeCamera(selected.id)} title="Удалить камеру"><Trash2 size={15} /></button>}
               </div>

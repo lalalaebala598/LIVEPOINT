@@ -80,7 +80,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
   }, [camera.id, camera.streamUrl, onState]);
   if (camera.embedUrl) return <div ref={playerRef} className="video-player embed-player">
     <iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-    <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран">{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
+    <button className="player-fullscreen" onClick={toggleFullscreen} title={isFullscreen ? "Свернуть" : "На весь экран"} aria-label={isFullscreen ? "Свернуть" : "На весь экран"}>{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
   </div>;
   if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток не предоставлен</strong><span>Публичная страница камеры найдена, но прямой видеопоток для стороннего плеера не опубликован. Без разрешённого потока встроить трансляцию технически нельзя.</span></div>;
   return <div ref={playerRef} className="video-player">

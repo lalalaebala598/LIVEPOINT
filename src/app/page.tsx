@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState, useEffect, useRef } from "react";
-import { Activity, ArrowUpRight, Bookmark, ChevronRight, MapPin, Search, SlidersHorizontal, Video, Wifi, X, Plus, Trash2, ExternalLink, CircleAlert, Radio, Play, ShieldCheck } from "lucide-react";
+import { Activity, ArrowUpRight, Bookmark, ChevronRight, MapPin, Search, SlidersHorizontal, Video, Wifi, X, Plus, Trash2, ExternalLink, CircleAlert, Radio, Play, ShieldCheck, Maximize2, Minimize2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cameras as publicCameras, type Camera } from "@/data/cameras";
 
@@ -85,6 +85,8 @@ export default function Home() {
   const [formError, setFormError] = useState("");
   const [mapTheme, setMapTheme] = useState<"dark" | "streets" | "satellite">("dark");
   const [streamState, setStreamState] = useState<StreamState>("idle");
+  const [fullscreenMap, setFullscreenMap] = useState(false);
+  const [cardWidth, setCardWidth] = useState(320);
   const { time, date } = useKrasnodarTime();
 
   useEffect(() => {
@@ -100,6 +102,8 @@ export default function Home() {
     return matchesText && (category === "Все" || camera.category === category) && (!showFavorites || favorites.includes(camera.id));
   }), [allCameras, query, category, showFavorites, favorites]);
   const selected = allCameras.find((camera) => camera.id === selectedId) ?? null;
+  useEffect(() => { if (selectedId && !filtered.some((camera) => camera.id === selectedId)) setDetailsOpen(false); }, [selectedId, filtered]);
+  useEffect(() => { const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setFullscreenMap(false); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, []);
   useEffect(() => {
     const value = query.trim().toLocaleLowerCase("ru");
     if (value.length < 3) return;
@@ -142,21 +146,21 @@ export default function Home() {
           {filtered.length === 0 && <motion.div initial={{opacity:0}} animate={{opacity:1}} className="empty-state">{showFavorites ? "В избранном пока пусто. Нажми на закладку у камеры, чтобы сохранить её здесь." : "Ничего не найдено. Попробуй изменить запрос."}</motion.div>}</div>
         <button className="sidebar-foot add-camera-foot" onClick={() => setAddOpen(true)}><Plus size={14} /><span>Добавить свою камеру</span></button>
       </aside>
-      <section className={`map-section ${mobilePanel === "list" ? "mobile-hidden" : ""}`}>
-        <div className="map-topline"><div className="map-caption"><span className="map-pulse" />ИНТЕРАКТИВНАЯ КАРТА <span className="muted">/</span> КРАСНОДАР</div><button className="map-action" onClick={() => { setSelectedId(null); setDetailsOpen(false); }}><X size={14} />Сбросить выбор</button></div>
+      <section className={`map-section ${mobilePanel === "list" ? "mobile-hidden" : ""} ${fullscreenMap ? "map-fullscreen" : ""}`}>
+        <div className="map-topline"><div className="map-caption"><span className="map-pulse" />ИНТЕРАКТИВНАЯ КАРТА <span className="muted">/</span> КРАСНОДАР</div><div className="map-top-actions"><button className="map-action" onClick={() => { setSelectedId(null); setDetailsOpen(false); }}><X size={14} />Сбросить выбор</button><button className="map-action fullscreen-toggle" onClick={() => setFullscreenMap(!fullscreenMap)} title={fullscreenMap ? "Выйти из полноэкранного режима" : "Развернуть карту"}>{fullscreenMap ? <Minimize2 size={14} /> : <Maximize2 size={14} />}{fullscreenMap ? "Свернуть карту" : "На весь экран"}</button></div></div>
         <div className="map-canvas"><MapView cameras={filtered} selectedId={selectedId} theme={mapTheme} onSelect={(id) => { setSelectedId(id); setDetailsOpen(true); }} />
           <div className="map-overlay-top"><div className="map-coordinate"><span>45°02'08.0"N</span><span>38°58'31.8"E</span></div><div className="map-theme-switch" role="group" aria-label="Стиль карты">{([{id:"dark",label:"Тёмная"},{id:"streets",label:"Схема"},{id:"satellite",label:"Спутник"}] as const).map(item => <button key={item.id} className={mapTheme === item.id ? "active" : ""} onClick={() => setMapTheme(item.id)}>{item.label}</button>)}</div></div>
-          <AnimatePresence>{selected && detailsOpen && <motion.div className="selected-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: .22 }}>
+          <AnimatePresence>{selected && detailsOpen && <motion.div className="selected-card" style={{ width: `min(${cardWidth}px, calc(100% - 34px))` }} initial={{ opacity: 0, y: 12, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: .98 }} transition={{ duration: .24, ease: "easeOut" }}>
             <button className="selected-close" onClick={() => setDetailsOpen(false)}><X size={15} /></button>
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>
             <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : selected.embedUrl ? "checking" : "idle"} /></div><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p>
-              <div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
+              <div className="card-size-control"><span>РАЗМЕР КАРТОЧКИ</span><input aria-label="Размер карточки камеры" type="range" min="260" max="520" step="10" value={cardWidth} onChange={(event) => setCardWidth(Number(event.target.value))} /></div><div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
                 {(selected.streamUrl || selected.sourceUrl) && <a className="icon-button" href={selected.streamUrl || selected.sourceUrl} target="_blank" rel="noreferrer" title="Открыть источник"><ExternalLink size={15} /></a>}
                 {"owner" in selected && <button className="icon-button danger-button" onClick={() => removeCamera(selected.id)} title="Удалить камеру"><Trash2 size={15} /></button>}
               </div>
             </div></motion.div>}</AnimatePresence>
           <div className="map-legend"><span><i className="legend-green" />В эфире</span><span><i className="legend-gray" />Нет сигнала / проверка</span></div>
-        </div><div className="map-footer"><span>КАРТА: © OPENSTREETMAP</span><span>ВРЕМЯ КРАСНОДАРА <strong>{time}</strong></span></div>
+        </div><div className="map-footer"><span>КАРТА: © OPENSTREETMAP / ESRI</span><span>ВРЕМЯ КРАСНОДАРА <strong>{time}</strong></span></div>
       </section>
     </section>
     <nav className="mobile-nav"><button className={mobilePanel === "list" ? "active" : ""} onClick={() => setMobilePanel("list")}><Video size={17} />Камеры</button><button className={mobilePanel === "map" ? "active" : ""} onClick={() => setMobilePanel("map")}><MapPin size={17} />Карта</button></nav>

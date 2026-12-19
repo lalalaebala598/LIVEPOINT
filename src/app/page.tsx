@@ -65,7 +65,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     video.addEventListener("playing", onPlaying); video.addEventListener("waiting", onWaiting); video.addEventListener("error", onVideoError);
     return () => { cancelled = true; hls?.destroy(); video.removeEventListener("playing", onPlaying); video.removeEventListener("waiting", onWaiting); video.removeEventListener("error", onVideoError); video.pause(); video.removeAttribute("src"); video.load(); };
   }, [camera.id, camera.streamUrl, onState]);
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Трансляция пока не подключена</strong><span>Для этой локации ещё не найден подтверждённый публичный видеопоток.</span></div>;
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток пока не подключён</strong><span>{camera.note || "Для этой локации ещё не найден подтверждённый публичный видеопоток."}</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer"><ExternalLink size={13} />Открыть страницу источника</a>}</div>;
   return <div className="video-player"><video ref={videoRef} controls autoPlay muted playsInline /><div className="player-hint"><Status state="loading" />{error && <span>{error}</span>}</div></div>;
 }
 
@@ -143,7 +143,7 @@ export default function Home() {
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>
             <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : "checking"} /></div><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p>
               <div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
-                {selected.streamUrl && <a className="icon-button" href={selected.streamUrl} target="_blank" rel="noreferrer" title="Открыть источник"><ExternalLink size={15} /></a>}
+                {(selected.streamUrl || selected.sourceUrl) && <a className="icon-button" href={selected.streamUrl || selected.sourceUrl} target="_blank" rel="noreferrer" title="Открыть источник"><ExternalLink size={15} /></a>}
                 {"owner" in selected && <button className="icon-button danger-button" onClick={() => removeCamera(selected.id)} title="Удалить камеру"><Trash2 size={15} /></button>}
               </div>
             </div></motion.div>}</AnimatePresence>

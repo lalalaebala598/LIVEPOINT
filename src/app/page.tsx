@@ -33,7 +33,7 @@ function CameraCard({ camera, active, onClick, favorite }: { camera: Camera; act
       <span className="camera-address"><MapPin size={12} />{camera.address}</span>
       <div className="card-bottom"><Status state={camera.status} /><span className="category">{camera.category}</span></div>
     </div>
-  </button>;
+  </motion.button>;
 }
 
 function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: StreamState) => void }) {

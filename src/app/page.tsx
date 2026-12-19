@@ -41,7 +41,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
   const playerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
-  useEffect(() => { const update = () => setIsFullscreen(document.fullscreenElement === playerRef.current || document.fullscreenElement?.contains(playerRef.current) === true); document.addEventListener("fullscreenchange", update); return () => document.removeEventListener("fullscreenchange", update); }, []);
+  useEffect(() => { const update = () => setIsFullscreen(document.fullscreenElement === playerRef.current || !!playerRef.current && document.fullscreenElement?.contains(playerRef.current) === true); document.addEventListener("fullscreenchange", update); return () => document.removeEventListener("fullscreenchange", update); }, []);
   const toggleFullscreen = async () => {
     const target = playerRef.current;
     if (!target) return;
@@ -85,7 +85,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
   if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток не предоставлен</strong><span>Публичная страница камеры найдена, но прямой видеопоток для стороннего плеера не опубликован. Без разрешённого потока встроить трансляцию технически нельзя.</span></div>;
   return <div ref={playerRef} className="video-player">
     <video ref={videoRef} controls autoPlay muted playsInline />
-    <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран"><Maximize2 size={17} /></button>
+    <button className="player-fullscreen" onClick={toggleFullscreen} title={isFullscreen ? "Свернуть" : "На весь экран"} aria-label={isFullscreen ? "Свернуть" : "На весь экран"}>{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
     {error && <div className="player-error">{error}</div>}
   </div>;
 }

@@ -22,7 +22,7 @@ function useKrasnodarTime() {
 }
 
 function Status({ state }: { state: StreamState | Camera["status"] }) {
-  const labels: Record<string, string> = { online: "В ЭФИРЕ", loading: "ПОДКЛЮЧЕНИЕ", offline: "НЕТ СИГНАЛА", unsupported: "НЕПОДДЕРЖИВАЕМЫЙ ФОРМАТ", idle: "ГОТОВА К ПРОВЕРКЕ", checking: "ИСТОЧНИК НЕ ПРОВЕРЕН" };
+  const labels: Record<string, string> = { online: "В ЭФИРЕ", loading: "ПОДКЛЮЧЕНИЕ", offline: "НЕТ СИГНАЛА", unsupported: "НЕПОДДЕРЖИВАЕМЫЙ ФОРМАТ", idle: "ГОТОВА К ПРОВЕРКЕ", checking: "В КАТАЛОГЕ" };
   return <span className={`status-badge status-${state}`}><i />{labels[state] ?? "СТАТУС НЕИЗВЕСТЕН"}</span>;
 }
 
@@ -80,7 +80,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     <iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
     <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран"><Maximize2 size={17} /></button>
   </div>;
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Встроенный видеопоток недоступен</strong><span>Каталог содержит страницу камеры, но источник пока не предоставляет подтверждённый поток для воспроизведения внутри LIVEPOINT.</span></div>;
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток не предоставлен</strong><span>Публичная страница камеры найдена, но прямой видеопоток для стороннего плеера не опубликован. Без разрешённого потока встроить трансляцию технически нельзя.</span></div>;
   return <div ref={playerRef} className="video-player">
     <video ref={videoRef} controls autoPlay muted playsInline />
     <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран"><Maximize2 size={17} /></button>
@@ -104,7 +104,7 @@ export default function Home() {
   const [mapTheme, setMapTheme] = useState<"dark" | "streets" | "satellite">("dark");
   const [streamState, setStreamState] = useState<StreamState>("idle");
   const [fullscreenMap, setFullscreenMap] = useState(false);
-  const [cardWidth, setCardWidth] = useState(320);
+  const [cardWidth, setCardWidth] = useState(360);
   const { time, date } = useKrasnodarTime();
 
   useEffect(() => {
@@ -172,7 +172,7 @@ export default function Home() {
             <button className="selected-close" onClick={() => setDetailsOpen(false)}><X size={15} /></button>
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>
             <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : selected.embedUrl ? "checking" : "idle"} /></div><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p>
-              <div className="card-size-control"><span>РАЗМЕР КАРТОЧКИ</span><input aria-label="Размер карточки камеры" type="range" min="260" max="520" step="10" value={cardWidth} onChange={(event) => setCardWidth(Number(event.target.value))} /></div><div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
+              <div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
                 {"owner" in selected && <button className="icon-button danger-button" onClick={() => removeCamera(selected.id)} title="Удалить камеру"><Trash2 size={15} /></button>}
               </div>
             </div></motion.div>}</AnimatePresence>

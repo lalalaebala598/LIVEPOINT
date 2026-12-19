@@ -121,3 +121,49 @@ button{color:inherit}
 
 /* Darken public OpenStreetMap tiles without requiring a paid map API key */
 .livepoint-tiles{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(.92) saturate(.62)}
+
+/* Camera management, playback and live state */
+.heading-actions{display:flex;gap:7px}
+.add-camera-button{border-color:#40513a;color:#b7f36b;background:#172218}
+.add-camera-button:hover{background:#b7f36b;color:#11180e}
+.add-camera-foot{width:100%;border:0;border-top:1px solid #202a2b;background:transparent;text-align:left;cursor:pointer}
+.add-camera-foot:hover{color:#b7f36b}
+.status-badge{display:inline-flex;align-items:center;gap:6px;font-size:8px;letter-spacing:.65px;font-weight:700;white-space:nowrap;color:#a6b0a7}
+.status-badge i{width:6px;height:6px;border-radius:50%;display:inline-block;background:#879188;flex:0 0 6px}
+.status-online{color:#b7f36b}.status-online i{background:#b7f36b;box-shadow:0 0 0 3px #b7f36b22,0 0 10px #b7f36b;animation:livePulse 1.8s infinite}
+.status-loading{color:#e6c477}.status-loading i{background:#e6c477;animation:livePulse 1s infinite}
+.status-offline,.status-unsupported{color:#e28b82}.status-offline i,.status-unsupported i{background:#d77e72}
+.status-checking{color:#d4ad67}.status-checking i{background:#d4ad67}
+.status-idle{color:#98a69b}
+@keyframes livePulse{0%,100%{box-shadow:0 0 0 0 #b7f36b33}50%{box-shadow:0 0 0 5px #b7f36b00}}
+.thumb-live-pulse{width:11px;height:11px;border-radius:50%;background:#b7f36b;box-shadow:0 0 0 5px #b7f36b22,0 0 18px #b7f36b;animation:livePulse 1.8s infinite;z-index:2}
+.selected-preview{height:170px;min-height:170px;padding:0;overflow:hidden}
+.player-empty{height:100%;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:15px;text-align:center;background:radial-gradient(ellipse at center,#26372c,#111819 72%);color:#829488}
+.player-empty strong{font:700 12px Manrope;color:#dfe8df}
+.player-empty span{max-width:230px;font-size:10px;line-height:1.5;color:#8b998f}
+.video-player{position:relative;width:100%;height:100%;background:#050707}
+.video-player video{width:100%;height:100%;object-fit:contain;background:#050707}
+.player-hint{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:6px 8px;border-radius:7px;background:#080d0dcc;backdrop-filter:blur(8px)}
+.player-hint>span{font-size:9px;color:#e5a59b}
+.selected-status{min-height:16px}
+.selected-status .status-badge{font-size:8px}
+.primary-button{cursor:pointer}
+.primary-button.is-favorite{color:#b7f36b;border-color:#536847}
+.danger-button{color:#e58b82}
+.modal-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;background:#020505bd;backdrop-filter:blur(10px)}
+.add-modal{width:min(510px,100%);max-height:min(90vh,820px);overflow:auto;padding:25px;border:1px solid #35443b;border-radius:18px;background:#101819;box-shadow:0 25px 90px #000b}
+.modal-heading{display:flex;align-items:center;justify-content:space-between}
+.modal-heading h2{margin:5px 0 0;font:800 25px Manrope;letter-spacing:-.8px}
+.modal-description{margin:12px 0 20px;color:#8d9a90;font-size:12px;line-height:1.6}
+.camera-form{display:flex;flex-direction:column;gap:13px}
+.camera-form label{display:flex;flex-direction:column;gap:7px;color:#aab5ac;font-size:10px;font-weight:700;letter-spacing:.35px}
+.camera-form input{height:42px;width:100%;padding:0 12px;border:1px solid #2c3936;border-radius:9px;outline:none;background:#0a1112;color:#edf2eb;font-size:12px;letter-spacing:0}
+.camera-form input:focus{border-color:#8eae65;box-shadow:0 0 0 3px #b7f36b18}
+.camera-form input::placeholder{color:#647169}
+.coordinate-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-note{display:flex;gap:9px;padding:11px;border:1px solid #2b3b32;border-radius:9px;background:#131f18;color:#91a18f;font-size:10px;line-height:1.5}
+.form-note svg{flex:0 0 15px;color:#b7f36b}
+.form-error{display:flex;align-items:center;gap:7px;color:#ef9c91;font-size:11px}
+.submit-camera{height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:9px;background:#b7f36b;color:#11180e;font-size:12px;font-weight:800;cursor:pointer;transition:filter .2s,transform .2s}
+.submit-camera:hover{filter:brightness(1.06);transform:translateY(-1px)}
+@media(max-width:700px){.add-modal{padding:19px;border-radius:15px}.selected-preview{height:145px;min-height:145px}.status-badge{font-size:7px}.camera-card{gap:9px}.camera-thumb{width:62px;flex-basis:62px;height:56px}}

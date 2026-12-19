@@ -56,7 +56,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
     let cancelled = false;
     onState("loading"); setError("");
     const start = async () => {
-      if (/\\.m3u8($|\\?)/i.test(url)) {
+      if (/\.m3u8($|\?)/i.test(url)) {
         if (video.canPlayType("application/vnd.apple.mpegurl")) { video.src = url; video.load(); return; }
         const Hls = (await import("hls.js")).default;
         if (cancelled) return;
@@ -173,7 +173,6 @@ export default function Home() {
             <div className="selected-preview"><StreamPlayer camera={selected} onState={setStreamState} /></div>
             <div className="selected-content"><div className="selected-status"><Status state={selected.streamUrl ? streamState : selected.embedUrl ? "checking" : "idle"} /></div><h3>{selected.name}</h3><p><MapPin size={13} />{selected.address}</p>
               <div className="card-size-control"><span>РАЗМЕР КАРТОЧКИ</span><input aria-label="Размер карточки камеры" type="range" min="260" max="520" step="10" value={cardWidth} onChange={(event) => setCardWidth(Number(event.target.value))} /></div><div className="selected-actions"><button className={`primary-button ${favorites.includes(selected.id) ? "is-favorite" : ""}`} onClick={() => toggleFavorite(selected.id)}><Bookmark size={14} />{favorites.includes(selected.id) ? "В избранном" : "В избранное"}</button>
-                {(selected.streamUrl || selected.sourceUrl) && <a className="icon-button" href={selected.streamUrl || selected.sourceUrl} target="_blank" rel="noreferrer" title="Открыть источник"><ExternalLink size={15} /></a>}
                 {"owner" in selected && <button className="icon-button danger-button" onClick={() => removeCamera(selected.id)} title="Удалить камеру"><Trash2 size={15} /></button>}
               </div>
             </div></motion.div>}</AnimatePresence>

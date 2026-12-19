@@ -39,54 +39,130 @@ function CameraCard({ camera, active, onClick, favorite }: { camera: Camera; act
 function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: StreamState) => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
+  const [resolvedEmbed, setResolvedEmbed] = useState<string | null>(camera.embedUrl ?? null);
+  const [resolving, setResolving] = useState(Boolean(camera.sourceUrl && !camera.embedUrl));
   const [error, setError] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
-  useEffect(() => { const update = () => setIsFullscreen(document.fullscreenElement === playerRef.current || !!playerRef.current && document.fullscreenElement?.contains(playerRef.current) === true); document.addEventListener("fullscreenchange", update); return () => document.removeEventListener("fullscreenchange", update); }, []);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    const update = () => setIsFullscreen(document.fullscreenElement === playerRef.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setResolvedEmbed(camera.embedUrl ?? null);
+    setResolving(Boolean(camera.sourceUrl && !camera.embedUrl));
+    setError("");
+    if (!camera.sourceUrl || camera.embedUrl) {
+      setResolving(false);
+      return;
+    }
+    const controller = new AbortController();
+    fetch(`/api/camera-embed?id=${encodeURIComponent(camera.id)}`, { signal: controller.signal })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((data) => {
+        if (cancelled) return;
+        if (data?.embedUrl && typeof data.embedUrl === "string" && data.embedUrl.startsWith("https://")) {
+          setResolvedEmbed(data.embedUrl);
+        }
+        setResolving(false);
+      })
+      .catch(() => { if (!cancelled) setResolving(false); });
+    return () => { cancelled = true; controller.abort(); };
+  }, [camera.id, camera.sourceUrl, camera.embedUrl, retry]);
+
   const toggleFullscreen = async () => {
     const target = playerRef.current;
     if (!target) return;
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else if (target.requestFullscreen) await target.requestFullscreen();
-    } catch { setError("Полноэкранный режим недоступен в этом браузере."); }
+      else await target.requestFullscreen();
+    } catch {
+      setError("Браузер не разрешил полноэкранный режим для этого плеера.");
+    }
   };
+
   useEffect(() => {
+    if (resolvedEmbed || resolving) return;
     const video = videoRef.current;
     const url = camera.streamUrl;
     if (!video || !url) return;
     let hls: import("hls.js").default | null = null;
     let cancelled = false;
-    onState("loading"); setError("");
+    onState("loading");
+    setError("");
     const start = async () => {
       if (/\.m3u8($|\?)/i.test(url)) {
-        if (video.canPlayType("application/vnd.apple.mpegurl")) { video.src = url; video.load(); return; }
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = url;
+          video.load();
+          return;
+        }
         const Hls = (await import("hls.js")).default;
         if (cancelled) return;
         if (Hls.isSupported()) {
           hls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
-          hls.loadSource(url); hls.attachMedia(video);
+          hls.loadSource(url);
+          hls.attachMedia(video);
           hls.on(Hls.Events.ERROR, (_event, data) => {
-            if (data.fatal) { onState("offline"); setError("Источник не отдаёт видеопоток этому плееру (ошибка сети, CORS или поток недоступен)."); }
+            if (data.fatal) {
+              onState("offline");
+              setError("Источник не отдаёт поток этому плееру. Возможны ограничения доступа, CORS или отсутствие сигнала.");
+            }
           });
-        } else { onState("unsupported"); setError("Этот браузер не поддерживает HLS."); }
-      } else { video.src = url; video.load(); }
+        } else {
+          onState("unsupported");
+          setError("Этот браузер не поддерживает HLS.");
+        }
+      } else {
+        video.src = url;
+        video.load();
+      }
     };
-    void start().catch(() => { onState("offline"); setError("Не удалось запустить видеопоток."); });
+    void start().catch(() => {
+      onState("offline");
+      setError("Не удалось запустить видеопоток.");
+    });
     const onPlaying = () => { onState("online"); setError(""); };
     const onWaiting = () => onState("loading");
-    const onVideoError = () => { onState("offline"); setError("Поток недоступен или браузер не получил к нему доступ."); };
-    video.addEventListener("playing", onPlaying); video.addEventListener("waiting", onWaiting); video.addEventListener("error", onVideoError);
-    return () => { cancelled = true; hls?.destroy(); video.removeEventListener("playing", onPlaying); video.removeEventListener("waiting", onWaiting); video.removeEventListener("error", onVideoError); video.pause(); video.removeAttribute("src"); video.load(); };
-  }, [camera.id, camera.streamUrl, onState]);
-  if (camera.embedUrl) return <div ref={playerRef} className="video-player embed-player">
-    <iframe src={camera.embedUrl} title={camera.name} loading="eager" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+    const onVideoError = () => {
+      onState("offline");
+      setError("Поток недоступен. Проверьте, что владелец камеры продолжает публичную трансляцию.");
+    };
+    video.addEventListener("playing", onPlaying);
+    video.addEventListener("waiting", onWaiting);
+    video.addEventListener("error", onVideoError);
+    return () => {
+      cancelled = true;
+      hls?.destroy();
+      video.removeEventListener("playing", onPlaying);
+      video.removeEventListener("waiting", onWaiting);
+      video.removeEventListener("error", onVideoError);
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [camera.id, camera.streamUrl, resolvedEmbed, resolving, onState, retry]);
+
+  if (resolving) return <div className="player-empty"><Video size={34} /><strong>Подключаем публичный плеер</strong><span>Проверяем опубликованный видеоплеер на странице источника.</span></div>;
+
+  if (resolvedEmbed) return <div ref={playerRef} className="video-player embed-player">
+    <iframe key={resolvedEmbed + retry} src={resolvedEmbed} title={camera.name} loading="eager"
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin" onLoad={() => onState("embed")} />
     <button className="player-fullscreen" onClick={toggleFullscreen} title={isFullscreen ? "Свернуть" : "На весь экран"} aria-label={isFullscreen ? "Свернуть" : "На весь экран"}>{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
+    <button className="player-retry" onClick={() => setRetry((value) => value + 1)} title="Перезагрузить видеоплеер"><Activity size={14} /> Перезагрузить</button>
   </div>;
-  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Владелец не опубликовал прямой embed</strong><span>Камера есть в публичном каталоге, но сайт владельца не предоставляет независимый поток для нашего плеера. Мы не подменяем его случайной ссылкой.</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer">Страница камеры <ExternalLink size={13} /></a>}</div>;
+
+  if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Публичный видеопоток не найден</strong><span>На странице каталога не обнаружен опубликованный embed-плеер. LIVEPOINT не может извлечь закрытый или защищённый поток без разрешения владельца.</span>{camera.sourceUrl && <a className="source-link" href={camera.sourceUrl} target="_blank" rel="noreferrer">Проверить страницу источника <ExternalLink size={13} /></a>}</div>;
+
   return <div ref={playerRef} className="video-player">
     <video ref={videoRef} controls autoPlay muted playsInline />
     <button className="player-fullscreen" onClick={toggleFullscreen} title={isFullscreen ? "Свернуть" : "На весь экран"} aria-label={isFullscreen ? "Свернуть" : "На весь экран"}>{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
-    {error && <div className="player-error">{error}</div>}
+    {error && <div className="player-error">{error}<button onClick={() => setRetry((value) => value + 1)}>Повторить</button></div>}
   </div>;
 }
 

@@ -28,7 +28,7 @@ function Status({ state }: { state: StreamState | Camera["status"] }) {
 
 function CameraCard({ camera, active, onClick, favorite }: { camera: Camera; active: boolean; onClick: () => void; favorite: boolean }) {
   return <motion.button layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: .22 }} className={`camera-card ${active ? "active" : ""}`} onClick={onClick}>
-    <div className="camera-thumb"><div className="thumb-grid" /><Video size={20} /><span className="thumb-label">{camera.embedUrl || camera.streamUrl ? "EMBED AVAILABLE" : "PUBLIC LISTING"}</span></div>
+    <div className="camera-thumb"><div className="thumb-grid" /><Video size={20} /><span className="thumb-label">{"PUBLIC CAMERA"}</span></div>
     <div className="camera-info"><div className="camera-title-row"><strong>{camera.name}</strong>{favorite ? <Bookmark size={13} fill="currentColor" /> : <ChevronRight size={16} />}</div>
       <span className="camera-address"><MapPin size={12} />{camera.address}</span>
       <div className="card-bottom"><Status state={camera.status} /><span className="category">{camera.category}</span></div>

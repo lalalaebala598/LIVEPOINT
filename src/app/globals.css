@@ -222,3 +222,22 @@ button{color:inherit}
 .card-size-control input{width:100%;height:4px;accent-color:#b7f36b;cursor:ew-resize}
 .selected-card{transition:width .18s ease}
 @media(max-width:700px){.map-top-actions{gap:4px}.map-action.fullscreen-toggle{font-size:0;padding:7px}.map-section.map-fullscreen{inset:5px;border-radius:12px}.card-size-control{gap:7px}.card-size-control span{font-size:6px}}
+
+
+/* Player controls: keep the picture unobstructed and offer real fullscreen. */
+.video-player,.embed-player{position:relative;width:100%;height:100%;min-height:0;background:#030505;overflow:hidden}
+.embed-player iframe,.video-player video{display:block;width:100%;height:100%;border:0;background:#030505;object-fit:contain}
+.player-fullscreen{position:absolute;right:10px;top:10px;z-index:8;width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:10px;background:#07100dcc;color:#f2f7ef;backdrop-filter:blur(12px);cursor:pointer;opacity:.72;transition:opacity .2s,transform .2s,background .2s}
+.player-fullscreen:hover{opacity:1;background:#17251a;transform:scale(1.05);color:#b7f36b}
+.player-error{position:absolute;left:10px;right:10px;bottom:10px;padding:9px 11px;border:1px solid #70443e;border-radius:9px;background:#190f0edb;color:#f0b0a7;font-size:10px;line-height:1.45;backdrop-filter:blur(10px)}
+.player-empty{padding:18px}
+.player-empty strong{max-width:90%;text-align:center}
+.player-empty span{max-width:310px}
+.selected-card:fullscreen{position:fixed;inset:0;width:100vw!important;height:100vh;border:0;border-radius:0;background:#080d0e;display:flex;flex-direction:column;z-index:99999}
+.selected-card:fullscreen .selected-preview{height:auto;min-height:0;flex:1}
+.selected-card:fullscreen .selected-content{flex:0 0 auto;padding:18px 24px}
+.selected-card:fullscreen .selected-content h3{font-size:20px}
+.selected-card:fullscreen .card-size-control{display:none}
+.map-fullscreen{position:fixed!important;inset:12px!important;z-index:3000!important;width:auto!important;height:auto!important;max-height:none!important;border-radius:18px!important;box-shadow:0 20px 100px #000b}
+.map-fullscreen .map-canvas{min-height:0}
+@media(max-width:700px){.player-fullscreen{width:34px;height:34px}.map-fullscreen{inset:5px!important;border-radius:12px!important}}

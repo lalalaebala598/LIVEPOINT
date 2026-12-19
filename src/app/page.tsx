@@ -40,7 +40,8 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
   const [resolvedEmbed, setResolvedEmbed] = useState<string | null>(null);
-  const [resolving, setResolving] = useState(Boolean(camera.sourceUrl));
+  const [resolving, setResolving] = useState(Boolean(camera.sourceUrl && !camera.streamUrl));
+  const [resolverMessage, setResolverMessage] = useState("");
   const [error, setError] = useState("");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -53,11 +54,15 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
 
   useEffect(() => {
     let cancelled = false;
-    setResolvedEmbed(camera.sourceUrl ? null : (camera.embedUrl ?? null));
-    setResolving(Boolean(camera.sourceUrl));
+    // A verified direct media URL takes precedence over a catalog iframe.
+    // This prevents stale iframe pages (including upstream 502 error pages)
+    // from masking a usable native HLS/WebM/MP4 stream.
+    setResolvedEmbed(camera.streamUrl ? null : (camera.sourceUrl ? null : (camera.embedUrl ?? null)));
+    setResolving(Boolean(camera.sourceUrl && !camera.streamUrl));
+    setResolverMessage("");
     setError("");
-    onState(camera.sourceUrl || camera.embedUrl || camera.streamUrl ? "loading" : "idle");
-    if (!camera.sourceUrl) {
+    onState(camera.streamUrl || camera.sourceUrl || camera.embedUrl ? "loading" : "idle");
+    if (!camera.sourceUrl || camera.streamUrl) {
       setResolving(false);
       return;
     }
@@ -82,7 +87,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
       })
       .catch(() => { if (!cancelled) { const embed = camera.embedUrl ?? null; setResolvedEmbed(embed); setResolving(false); if (!embed && !camera.streamUrl) onState("idle"); } });
     return () => { cancelled = true; controller.abort(); };
-  }, [camera.id, camera.sourceUrl, camera.embedUrl, retry, onState]);
+  }, [camera.id, camera.sourceUrl, camera.embedUrl, camera.streamUrl, retry, onState]);
 
   const toggleFullscreen = async () => {
     const target = playerRef.current;

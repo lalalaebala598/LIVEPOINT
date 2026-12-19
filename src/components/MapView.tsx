@@ -11,29 +11,46 @@ const cameraIcon = L.divIcon({
   iconAnchor: [7, 7],
 });
 
+const tiles = {
+  dark: {
+    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    className: "",
+  },
+  streets: {
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    className: "",
+  },
+  satellite: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri",
+    className: "",
+  },
+};
+
 export default function MapView({
   cameras,
   selectedId,
+  theme,
   onSelect,
 }: {
   cameras: Camera[];
   selectedId: string | null;
+  theme: "dark" | "streets" | "satellite";
   onSelect: (id: string) => void;
 }) {
+  const layer = tiles[theme];
   return (
     <MapContainer
       center={[45.0355, 38.9753]}
       zoom={12}
       minZoom={10}
-      maxZoom={18}
+      maxZoom={19}
       zoomControl={false}
       scrollWheelZoom
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        className="livepoint-tiles"
-      />
+      <TileLayer attribution={layer.attribution} url={layer.url} className={layer.className} />
       <ZoomControl position="bottomright" />
       {cameras.map((camera) => (
         <Marker

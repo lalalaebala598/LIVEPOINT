@@ -40,6 +40,8 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useEffect(() => { const update = () => setIsFullscreen(document.fullscreenElement === playerRef.current || document.fullscreenElement?.contains(playerRef.current) === true); document.addEventListener("fullscreenchange", update); return () => document.removeEventListener("fullscreenchange", update); }, []);
   const toggleFullscreen = async () => {
     const target = playerRef.current;
     if (!target) return;
@@ -78,7 +80,7 @@ function StreamPlayer({ camera, onState }: { camera: Camera; onState: (state: St
   }, [camera.id, camera.streamUrl, onState]);
   if (camera.embedUrl) return <div ref={playerRef} className="video-player embed-player">
     <iframe src={camera.embedUrl} title={camera.name} allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-    <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран"><Maximize2 size={17} /></button>
+    <button className="player-fullscreen" onClick={toggleFullscreen} title="На весь экран" aria-label="На весь экран">{isFullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>
   </div>;
   if (!camera.streamUrl) return <div className="player-empty"><Video size={34} /><strong>Прямой поток не предоставлен</strong><span>Публичная страница камеры найдена, но прямой видеопоток для стороннего плеера не опубликован. Без разрешённого потока встроить трансляцию технически нельзя.</span></div>;
   return <div ref={playerRef} className="video-player">

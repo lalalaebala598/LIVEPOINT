@@ -172,3 +172,27 @@ button{color:inherit}
 .source-link:hover{background:#203121;border-color:#789d54}
 
 .embed-player iframe{display:block;width:100%;height:100%;border:0;background:#050707}.embed-player .player-hint>span{color:#b6c7b9}
+
+
+/* LIVEPOINT polish: map themes, animated pins and real embedded previews */
+.camera-thumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;transform:scale(1.08);background:#070b0b}
+.camera-thumb-live:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(4,8,7,.82));z-index:1;pointer-events:none}
+.camera-thumb .thumb-label{z-index:2;background:#07100dcc;padding:3px 5px;border-radius:4px}
+.camera-card{position:relative;overflow:hidden}
+.camera-card:after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 1px #b7f36b;transition:opacity .2s}
+.camera-card.active:after{opacity:.55}
+.camera-card:hover .camera-thumb{filter:brightness(1.16)}
+.map-overlay-top{pointer-events:none}
+.map-coordinate,.map-theme-switch{pointer-events:auto}
+.map-theme-switch{display:flex;gap:3px;padding:4px;border:1px solid #34403c;border-radius:9px;background:rgba(10,15,16,.9);backdrop-filter:blur(12px)}
+.map-theme-switch button{border:0;border-radius:6px;padding:7px 9px;background:transparent;color:#9aa79d;font-size:8px;letter-spacing:.5px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.map-theme-switch button:hover{color:#eaf1e9;transform:translateY(-1px)}
+.map-theme-switch button.active{background:#b7f36b;color:#11180e;font-weight:800}
+.custom-marker{position:relative;animation:markerBreathe 2.4s ease-in-out infinite}
+.custom-marker:after{content:"";position:absolute;inset:-8px;border:1px solid rgba(183,243,107,.55);border-radius:50%;animation:markerWave 2.4s ease-out infinite}
+@keyframes markerBreathe{0%,100%{box-shadow:0 0 0 3px rgba(183,243,107,.2),0 0 12px rgba(183,243,107,.55)}50%{box-shadow:0 0 0 6px rgba(183,243,107,.06),0 0 23px rgba(183,243,107,1)}}
+@keyframes markerWave{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.65);opacity:0}}
+.status-offline i{animation:none}
+.icon-button,.primary-button,.filter,.map-action{transition:all .22s ease}
+.icon-button:active,.primary-button:active,.filter:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.custom-marker,.custom-marker:after,.status-online i,.thumb-live-pulse{animation:none!important;transition:none!important}}
